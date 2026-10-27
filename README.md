@@ -30,7 +30,7 @@ make install
 | `-H` | Write `suspend` to `/sys/power/disk`, then `disk` to `/sys/power/state` (hybrid). |
 | `-n` | Do not write a sleep state. `nanosleep` for 5 seconds, once. |
 
-`-z` is the default when the file name is not exactly `ZZZ`. Every hibernate path leaves the `/sys/power/disk` value it wrote. The kernel uses that value for later hibernation in the same boot.
+`-z` is the default when the file name is not exactly `ZZZ`. Every hibernate path reads `/sys/power/disk`, writes the requested mode, and writes the previous bracketed mode back after the `/sys/power/state` write returns, including when that write fails. The file lists modes with the active one in square brackets, so the restored write is that word alone. A power-off does not return to this process; a fresh boot keeps the kernel default.
 
 Before the hooks, `zzz` checks support and permission. `-n` still needs both the write check and the lock.
 
@@ -50,7 +50,7 @@ A failed write to `/sys/power/disk` or `/sys/power/state` does not change that r
 
 - A name that starts with `.` is skipped.
 - A directory entry that is not a regular file is skipped when the filesystem reports the type. An unknown type is still tried.
-- `access(2)` must allow execute for the real user id. The setuid effective id is not used for this check.
+- The effective user, group, and supplementary groups must be allowed to execute it. `access(2)` is not used. With the installed mode 4755 the effective user is root, so a root-owned mode 0700 hook runs. A file with no execute bit does not.
 - Order is `getdents` order, not name order.
 - The hook is executed with an empty environment. Its only argument is its path. `ZZZ_MODE` is not set.
 - The hook exit status is ignored. A failed `exec` is ignored.
