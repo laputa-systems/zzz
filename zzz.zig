@@ -119,14 +119,13 @@ pub fn main(init: std.process.Init.Minimal) void {
         fatal("sleep permission denied\n");
     _ = linux.close(@intCast(checkfd));
 
-    // flock /sys/power
     const lockfd = linux.open(sys_power, .{}, 0);
     if (lockfd >= ~@as(usize, 4095)) fatal("cannot open /sys/power\n");
     defer _ = linux.close(@intCast(lockfd));
 
-    if (linux.flock(@intCast(lockfd), 2 | 4) != 0) // LOCK_EX | LOCK_NB
+    if (linux.flock(@intCast(lockfd), 2 | 4) != 0)
         fatal("another instance of zzz is running\n");
-    defer _ = linux.flock(@intCast(lockfd), 8); // LOCK_UN
+    defer _ = linux.flock(@intCast(lockfd), 8);
 
     _ = linux.write(1, "Zzzz... ", 8);
 
