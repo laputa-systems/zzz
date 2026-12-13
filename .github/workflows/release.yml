@@ -37,7 +37,7 @@ jobs:
             exit 1
           fi
           echo "default_branch=$default_branch" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
@@ -67,12 +67,12 @@ jobs:
             cpu: cortex_a53
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
 
-      - uses: laputa-systems/buildlib/setup@2da717c9157b9312f88972fd944c1f1f2a59d6af # v0.10.0
+      - uses: laputa-systems/buildlib/setup@v0.15.0
         with:
           tools: zig
           lock: .github/tools.lock.json
@@ -85,7 +85,7 @@ jobs:
       - name: Rename binary
         run: mv zzz zzz-linux-musl-static-${{ matrix.arch }}
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: zzz-${{ matrix.target }}
           path: zzz-linux-musl-static-${{ matrix.arch }}
@@ -123,7 +123,7 @@ jobs:
               exit 1
             fi
           fi
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: zzz-*
           path: dist
